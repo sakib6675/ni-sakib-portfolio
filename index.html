@@ -181,6 +181,20 @@ html[data-theme="light"] .hero::before{background:radial-gradient(760px 520px at
 @media(max-width:900px){.actions .order-btn{padding:.5rem .8rem;font-size:.85rem}.brand{font-size:1rem}}
 
 .modal-meta{text-align:left;background:var(--surface2,#141A25);border:1px solid var(--border,#263041);border-radius:14px;padding:14px 18px;margin:14px 0}.modal-meta p{margin:6px 0;font-size:.95rem}
+
+/* Services layout fix 2026-12-20: same design, readable text, contained illustrations */
+#serviceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.3rem;align-items:stretch}
+#serviceGrid .card{box-sizing:border-box;display:grid;grid-template-areas:"icon img" "text text";grid-template-columns:auto 1fr;column-gap:1rem;row-gap:1.1rem;align-content:start;height:100%;padding:1.6rem;overflow:hidden}
+#serviceGrid .svc-icon{grid-area:icon;width:56px;height:56px;flex:none}
+#serviceGrid .svc-img{grid-area:img;justify-self:end;width:92px;height:92px;max-width:100%;object-fit:cover;border-radius:14px}
+#serviceGrid .card>div:nth-child(2){grid-area:text;display:flex;flex-direction:column;min-width:0}
+#serviceGrid h3{font-size:1.28rem;line-height:1.32;margin:0 0 .55rem;word-break:normal;overflow-wrap:normal;hyphens:none}
+#serviceGrid p{line-height:1.65;margin:0 0 .9rem;word-break:normal;overflow-wrap:normal}
+#serviceGrid details{margin-bottom:.7rem}
+#serviceGrid summary{cursor:pointer;white-space:nowrap;font-weight:600}
+#serviceGrid .link-btn{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap;margin-top:auto;padding-top:.35rem}
+@media(max-width:1024px){#serviceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#serviceGrid .card:nth-child(3){grid-column:1/-1;justify-self:center;width:calc(50% - .65rem)}}
+@media(max-width:640px){#serviceGrid{grid-template-columns:minmax(0,1fr)}#serviceGrid .card:nth-child(3){width:100%}#serviceGrid .card{padding:1.35rem}#serviceGrid .svc-img{width:80px;height:80px}}
 </style>
 </head>
 <body>
