@@ -179,6 +179,8 @@ html[data-theme="light"] .hero::before{background:radial-gradient(760px 520px at
 .order-btn{background:linear-gradient(135deg,#ff8a00,#ff9f1c);color:#160b06!important;font-weight:700;box-shadow:0 0 18px rgba(255,138,0,.55);border:none;white-space:nowrap}
 .order-btn:hover{box-shadow:0 0 26px rgba(255,138,0,.85);transform:translateY(-1px)}
 @media(max-width:900px){.actions .order-btn{padding:.5rem .8rem;font-size:.85rem}.brand{font-size:1rem}}
+
+.modal-meta{text-align:left;background:var(--surface2,#141A25);border:1px solid var(--border,#263041);border-radius:14px;padding:14px 18px;margin:14px 0}.modal-meta p{margin:6px 0;font-size:.95rem}
 </style>
 </head>
 <body>
@@ -329,7 +331,7 @@ html[data-theme="light"] .hero::before{background:radial-gradient(760px 520px at
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
  <div class="modal-card"><button class="icon-btn modal-close" id="modalClose" aria-label="Close">✕</button>
  <img id="modalImg" alt="" loading="lazy"><p class="eyebrow" id="modalCat"></p><h3 id="modalTitle"></h3>
- <p id="modalDesc"></p><p class="demo-note" data-i18n="demoNote">Demo / sample concept — not a client project.</p>
+ <p id="modalDesc"></p><div class="modal-meta"><p><strong>Design Objective:</strong> <span id="modalObj"></span></p><p><strong>Tools &amp; Technologies:</strong> <span id="modalTools"></span></p><p><strong>Design Highlights:</strong> <span id="modalHigh"></span></p></div><p class="demo-note" data-i18n="demoNote">Demo / sample concept — not a client project.</p>
  <a class="btn" href="#contact" id="modalContact" data-i18n="discuss">Discuss This Service</a></div>
 </div>
 <script>const WA="https://wa.me/8801832757990?text=Hello%20N%20I%20SAKIB%21%20I%20visited%20your%20portfolio%20website%20and%20I%27m%20interested%20in%20discussing%20a%20project%20with%20you.%20Please%20share%20more%20details%20about%20your%20services.";
@@ -406,7 +408,7 @@ document.addEventListener("click",e=>{if(e.target.id==="modalContact"){$("#modal
 const modal=$("#modal");let lastFocus=null;
 function openModal(i){const p=projects[i];lastFocus=document.activeElement;
  $("#modalImg").src=p.img;$("#modalImg").alt=p[lang].t+" — demo concept";
- $("#modalCat").textContent=p[lang].c;$("#modalTitle").textContent=p[lang].t;$("#modalDesc").textContent=p[lang].d;
+ $("#modalCat").textContent=p[lang].c;$("#modalTitle").textContent=p[lang].t;$("#modalDesc").textContent=p[lang].d;$("#modalObj").textContent=p.obj;$("#modalTools").textContent=p.tools;$("#modalHigh").textContent=p.high;
  modal.hidden=false;$("#modalClose").focus();}
 function closeModal(){modal.hidden=true;if(lastFocus)lastFocus.focus();}
 $("#modalClose").onclick=closeModal;
