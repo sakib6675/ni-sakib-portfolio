@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>N I SAKIB — Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Hind Siliguri',sans-serif;background:#080A0E;color:#F4F5F7}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.6rem}h1 span{color:#FF8A00}h2{font-size:1.1rem;margin:0 0 12px;color:#FF9F1C}
+.card{background:#11151D;border:1px solid #263041;border-radius:18px;padding:20px;margin:16px 0}
+label{display:block;margin:12px 0 5px;color:#A0A6B2;font-size:.92rem}
+input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid #2A3242;background:#0B0F16;color:#fff;font-size:1rem}
+textarea{min-height:74px}
+button{background:linear-gradient(90deg,#FF8A00,#FF9F1C);color:#111;border:0;border-radius:999px;padding:13px 26px;font-weight:800;font-size:1rem;cursor:pointer;margin-top:16px}
+button.ghost{background:#1B2230;color:#fff}button.danger{background:#3a1620;color:#ff8fa3;padding:8px 16px;font-size:.88rem}
+.note{color:#A0A6B2;font-size:.92rem;line-height:1.6}.ok{color:#4ade80}.err{color:#ff8fa3}
+.proj{border:1px solid #263041;border-radius:14px;padding:14px;margin:10px 0;display:flex;gap:14px;align-items:center}
+.proj img{width:84px;height:60px;object-fit:cover;border-radius:10px;background:#000}
+.hidden{display:none}a{color:#FF9F1C}
+</style></head><body><div class="wrap">
+<h1>N I <span>SAKIB</span> — Admin Dashboard</h1>
+
+<div class="card" id="loginCard">
+<h2>লগইন</h2>
+<label>ইউজারনেম</label><input id="user" autocomplete="username" placeholder="admin">
+<label>পাসওয়ার্ড</label><input id="pass" type="password" autocomplete="current-password">
+<button onclick="login()">ঢুকুন</button>
+<p class="note" id="loginMsg"></p>
+</div>
+
+<div id="panel" class="hidden">
+<div class="card">
+<h2>১. GitHub টোকেন (একবারই লাগবে)</h2>
+<p class="note">সাইটে পরিবর্তন সেভ করতে তোমার GitHub টোকেন লাগবে। টোকেনটা শুধু এই ফোন/ব্রাউজারেই থাকবে, কোথাও পাঠানো হবে না।<br>
+বানানোর নিয়ম: <a href="https://github.com/settings/tokens?type=beta" target="_blank">github.com/settings/tokens</a> → Generate new token → Repository access: Only select repositories → ni-sakib-portfolio → Permissions: Contents = Read and write → Generate → টোকেন কপি করে নিচে বসাও।</p>
+<label>GitHub Token</label><input id="token" type="password" placeholder="github_pat_...">
+<button class="ghost" onclick="saveToken()">টোকেন সেভ করো</button>
+<p class="note" id="tokenMsg"></p>
+</div>
+
+<div class="card">
+<h2>২. হিরো ও ঘোষণা</h2>
+<label>উপরের ঘোষণা বার (খালি রাখলে দেখাবে না)</label><input id="announcement" placeholder="যেমন: নতুন অফার চলছে!">
+<label>হিরো হেডলাইন (খালি = আগেরটা)</label><input id="heroTitle">
+<label>হিরো পরিচিতি লেখা</label><textarea id="heroIntro"></textarea>
+<label>About লেখা</label><textarea id="aboutText"></textarea>
+</div>
+
+<div class="card">
+<h2>৩. সার্ভিস (৩টা)</h2>
+<div id="svcBox"></div>
+</div>
+
+<div class="card">
+<h2>৪. নতুন প্রজেক্ট যোগ করো</h2>
+<label>প্রজেক্টের নাম</label><input id="pTitle">
+<label>ক্যাটাগরি</label>
+<select id="pCat"><option value="web">Web Design</option><option value="graphic">Graphic Design</option><option value="photo">Photo Editing</option><option value="marketing">Digital Marketing</option></select>
+<label>বর্ণনা</label><textarea id="pDesc"></textarea>
+<label>ছবি আপলোড</label><input id="pImg" type="file" accept="image/*">
+<button class="ghost" onclick="addProject()">প্রজেক্ট যোগ করো</button>
+<p class="note" id="projMsg"></p>
+<h2 style="margin-top:24px">তোমার যোগ করা প্রজেক্ট</h2>
+<div id="projList"></div>
+</div>
+
+<div class="card">
+<h2>৫. লাইভ করো</h2>
+<p class="note">সব পরিবর্তন ঠিক হলে এই বাটনে চাপ দাও। ১–২ মিনিটে লাইভ সাইটে দেখা যাবে।</p>
+<button onclick="publish()">সেভ করে লাইভ করো</button>
+<p class="note" id="pubMsg"></p>
+</div>
+</div></div>
+
+<script>
+const OWNER="sakib6675",REPO="ni-sakib-portfolio";
+let content={heroTitle:"",heroIntro:"",aboutText:"",announcement:"",services:[],extraProjects:[]};
+let sha=null;
+const $=id=>document.getElementById(id);
+function login(){
+ if($("user").value.trim()==="admin"&&$("pass").value==="sakib@2026"){
+   $("loginCard").classList.add("hidden");$("panel").classList.remove("hidden");
+   $("token").value=localStorage.getItem("nisakib-token")||"";
+   load();
+ }else $("loginMsg").innerHTML='<span class="err">ভুল ইউজারনেম বা পাসওয়ার্ড</span>';
+}
+function saveToken(){localStorage.setItem("nisakib-token",$("token").value.trim());$("tokenMsg").innerHTML='<span class="ok">টোকেন সেভ হয়েছে ✓</span>';load();}
+function headers(){return{Authorization:"Bearer "+($("token").value.trim()||localStorage.getItem("nisakib-token")||""),Accept:"application/vnd.github+json"};}
+async function load(){
+ try{
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/content.json`,{headers:headers()});
+  if(r.ok){const j=await r.json();sha=j.sha;content=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,"")))));}
+ }catch(e){}
+ $("announcement").value=content.announcement||"";$("heroTitle").value=content.heroTitle||"";
+ $("heroIntro").value=content.heroIntro||"";$("aboutText").value=content.aboutText||"";
+ const names=["Web Design & Development","Graphic Design & Photo Editing","Digital Marketing & SEO"];
+ $("svcBox").innerHTML=names.map((n,i)=>`<label>সার্ভিস ${i+1} নাম</label><input id="svcT${i}" value="${(content.services[i]||{}).t||""}" placeholder="${n}"><label>বর্ণনা</label><textarea id="svcD${i}">${(content.services[i]||{}).d||""}</textarea>`).join("");
+ renderProjects();
+}
+function renderProjects(){
+ $("projList").innerHTML=(content.extraProjects||[]).map((p,i)=>`<div class="proj"><img src="${p.img||""}"><div style="flex:1"><b>${p.t}</b><br><span class="note">${p.cat}</span></div><button class="danger" onclick="delProject(${i})">ডিলিট</button></div>`).join("")||'<p class="note">এখনো কোনো প্রজেক্ট যোগ করোনি।</p>';
+}
+function delProject(i){content.extraProjects.splice(i,1);renderProjects();}
+async function uploadImage(file){
+ const buf=await file.arrayBuffer();let bin="";const bytes=new Uint8Array(buf);
+ for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+ const name="uploads/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9.]/g,"-");
+ const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${name}`,{method:"PUT",headers:headers(),body:JSON.stringify({message:"Admin upload "+name,content:btoa(bin)})});
+ if(!r.ok)throw new Error("ছবি আপলোড হয়নি ("+r.status+") — টোকেন ঠিক আছে কিনা দেখো");
+ return name;
+}
+async function addProject(){
+ const t=$("pTitle").value.trim();if(!t){$("projMsg").innerHTML='<span class="err">প্রজেক্টের নাম দাও</span>';return;}
+ $("projMsg").textContent="ছবি আপলোড হচ্ছে...";
+ try{
+  let img="";const f=$("pImg").files[0];if(f)img=await uploadImage(f);
+  content.extraProjects=content.extraProjects||[];
+  content.extraProjects.unshift({t,cat:$("pCat").value,d:$("pDesc").value.trim(),img});
+  renderProjects();$("pTitle").value="";$("pDesc").value="";$("pImg").value="";
+  $("projMsg").innerHTML='<span class="ok">যোগ হয়েছে ✓ এবার নিচে "সেভ করে লাইভ করো" চাপ দাও</span>';
+ }catch(e){$("projMsg").innerHTML='<span class="err">'+e.message+'</span>';}
+}
+async function publish(){
+ content.announcement=$("announcement").value.trim();content.heroTitle=$("heroTitle").value.trim();
+ content.heroIntro=$("heroIntro").value.trim();content.aboutText=$("aboutText").value.trim();
+ content.services=[0,1,2].map(i=>({t:$("svcT"+i).value.trim(),d:$("svcD"+i).value.trim()}));
+ $("pubMsg").textContent="সেভ হচ্ছে...";
+ try{
+  const body={message:"Admin dashboard update",content:btoa(unescape(encodeURIComponent(JSON.stringify(content,null,1))))};
+  if(sha)body.sha=sha;
+  const r=await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/content.json`,{method:"PUT",headers:headers(),body:JSON.stringify(body)});
+  if(!r.ok)throw new Error("সেভ হয়নি ("+r.status+") — টোকেন ঠিক আছে কিনা দেখো");
+  const j=await r.json();sha=j.content.sha;
+  $("pubMsg").innerHTML='<span class="ok">হয়ে গেছে ✓ ১–২ মিনিটে লাইভ সাইটে দেখা যাবে</span>';
+ }catch(e){$("pubMsg").innerHTML='<span class="err">'+e.message+'</span>';}
+}
+</script></body></html>

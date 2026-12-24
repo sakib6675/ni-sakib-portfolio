@@ -471,5 +471,16 @@ $("#contactForm").addEventListener("submit",e=>{e.preventDefault();
  note.textContent=T[lang].formNotConnected;});
 
 render();
+
+/* admin content overrides (content.json, edited from /admin) */
+fetch("content.json?v="+Date.now()).then(r=>r.ok?r.json():null).then(c=>{if(!c)return;
+ if(c.heroTitle){const h=document.querySelector(".hero h1");if(h)h.textContent=c.heroTitle;}
+ if(c.heroIntro){const p=document.querySelector(".hero .intro");if(p)p.textContent=c.heroIntro;}
+ if(c.aboutText){const p=document.querySelector('[data-i18n="aboutText"]');if(p)p.textContent=c.aboutText;}
+ if(c.announcement){const d=document.createElement("div");d.textContent=c.announcement;d.style.cssText="background:linear-gradient(90deg,#FF8A00,#FF9F1C);color:#111;text-align:center;padding:.6rem 1rem;font-weight:700";document.body.prepend(d);}
+ if(Array.isArray(c.services))c.services.forEach((s,i)=>{if(services[i]&&s){if(s.t)services[i].en.t=s.t;if(s.d)services[i].en.d=s.d;}});
+ if(Array.isArray(c.extraProjects))c.extraProjects.forEach(p=>{if(p&&p.t)projects.unshift({cat:p.cat||"graphic",img:p.img||"",obj:p.obj||"",tools:p.tools||"",high:p.high||"",en:{t:p.t,c:(p.cat||"graphic").toUpperCase(),d:p.d||""},bn:{t:p.t,c:(p.cat||"graphic").toUpperCase(),d:p.d||""}});});
+ render();
+}).catch(()=>{});
 </script>
 </body></html>
